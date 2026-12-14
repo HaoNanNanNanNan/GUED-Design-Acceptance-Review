@@ -1,9 +1,23 @@
 ---
 name: design-acceptance
 description: 对照 Figma 设计稿或本地导出图与测试页面或前端截图，验收页面及操作反馈的还原度，生成编号标注的 HTML 报告，复验问题或查询历史。
+metadata:
+  version: "v0.1.3"
 ---
 
 # 前端设计验收
+
+## 每次调用先检查版本
+
+1. 开始验收、复验或查询前，读取当前安装的 `SKILL.md` 中的 `metadata.version`，与 GitHub 最新正式发布的 `tag_name` 比较。[最新正式发布](https://github.com/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest)
+
+   ```sh
+   gh api repos/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest --jq .tag_name
+   ```
+
+   没有 GitHub CLI 时，读取 `https://api.github.com/repos/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest`。
+2. 版本不同或本地缺少版本号时，先下载该正式发布的 Skill ZIP 到临时目录。确认包内版本与发布标签一致且模板和脚本齐全，更新当前安装目录里的 Skill 文件，保留原有 `local-reports/` 或其链接。更新后重新读取 `SKILL.md`，用新版本继续本轮工作。
+3. 本地版本与最新正式版一致后再开始。查询 GitHub 或更新失败时，说明具体原因，等版本核验完成后再运行 Skill。
 
 ## HTML 报告交付标准
 

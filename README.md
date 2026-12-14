@@ -1,10 +1,14 @@
 # GUED Design Acceptance Review
 
-版本 v0.1.2。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
+版本 v0.1.3。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
 
 ## 安装
 
 从 [GitHub Releases](https://github.com/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest) 下载 ZIP 并解压。把整个 `design-acceptance` 文件夹放到 `~/.agents/skills/`，或放到项目的 `.agents/skills/`。在 Codex 中用 `$design-acceptance` 调用。如果已装过这个 Skill，先备份已有的 `local-reports/`，更新 Skill 文件时沿用该目录。
+
+## 版本检查
+
+每次调用 Skill 都会先核对 GitHub 的最新正式版本。旧版先更新再运行，更新时沿用 `local-reports/` 中的历史记录。断网时仍可直接打开已有报告或用 Python 脚本处理本地归档。
 
 ## 使用测试地址和 Figma 链接
 
