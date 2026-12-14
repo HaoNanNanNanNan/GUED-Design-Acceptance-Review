@@ -2,6 +2,8 @@
 
 版本 v0.1.3。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
 
+各版本的功能变更和更新事项见 [发布日志](CHANGELOG.md)。
+
 ## 安装
 
 从 [GitHub Releases](https://github.com/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest) 下载 ZIP 并解压。把整个 `design-acceptance` 文件夹放到 `~/.agents/skills/`，或放到项目的 `.agents/skills/`。在 Codex 中用 `$design-acceptance` 调用。如果已装过这个 Skill，先备份已有的 `local-reports/`，更新 Skill 文件时沿用该目录。
