@@ -1,15 +1,64 @@
 # GUED Design Acceptance Review
 
-对照 Figma 设计稿和前端页面或截图，生成带双栏对照、编号标注、修改建议和问题统计的 HTML 验收报告。可记录复验结果和通过结论，并查询历史验收进度。
+版本 v0.1.2。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
 
 ## 安装
 
-下载 [Skill ZIP](https://github.com/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest) 并解压。把整个 `design-acceptance` 文件夹放到 `~/.agents/skills/`，或放进项目的 `.agents/skills/`。报告脚本使用 Python 3.8 或更新版本。[Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+从 [GitHub Releases](https://github.com/HaoNanNanNanNan/GUED-Design-Acceptance-Review/releases/latest) 下载 ZIP 并解压。把整个 `design-acceptance` 文件夹放到 `~/.agents/skills/`，或放到项目的 `.agents/skills/`。在 Codex 中用 `$design-acceptance` 调用。如果已装过这个 Skill，先备份已有的 `local-reports/`，更新 Skill 文件时沿用该目录。
 
-## 使用
+## 使用测试地址和 Figma 链接
 
-1. 在 Codex 中调用 `$design-acceptance`。
-2. 提供需求名称、版本号、Figma 链接，以及测试页地址或一组前端截图。测试页受内网限制时，可用截图对照弹窗、错误提示等状态。
-3. 打开生成的 `report.html` 查看结果。可在浏览器里更新问题状态，下载状态变更文件后交给 Skill 归档。
+首次验收或复验资料不全时，按需引导用户补齐。已经提供的字段直接沿用。
 
-验收资料默认保存在 Skill 的 `local-reports/` 目录。历史查询和汇总读取该目录中的归档记录。详细字段见 [验收记录格式](design-acceptance/references.md)。
+```text
+需求名称：
+版本号：
+测试地址：
+账号（集团登录时填写）：
+密码：在集团登录页输入，已登录可留空
+设计稿 Figma 地址：
+Figma 个人访问令牌（已连接 MCP 可不填）：留空或注明已配置 FIGMA_ACCESS_TOKEN
+待验收页面及操作状态：
+```
+
+提交前提醒用户把冗余草稿、废弃方案和旧版探索稿移到单独页面，尽量提供直达本次定稿 Frame 的链接。多个验收状态可分别提供链接或 Frame 名。
+
+已登录集团测试环境时可直接打开测试地址。遇到集团登录，请在登录页输入密码并完成验证。Figma MCP 可用时，令牌留空。使用令牌时，将它配置在运行 Codex 的本机进程环境变量 `FIGMA_ACCESS_TOKEN` 中，表单里只写「已配置」。[在线访问说明](design-acceptance/references.md#在线访问)
+
+## 用本地截图验收
+
+准备需求名称、版本号、Figma 导出的设计稿图片和前端截图。每组图片应对应同一页面和操作状态。准备好后可在 Codex 里这样使用：
+
+> 用 $design-acceptance 验收「个人设置」v1.0。我已提供设计稿导出图和前端截图，请对照后生成 HTML 报告。
+
+## 统一报告模板
+
+报告通过随包的 `scripts/report.py` 和 `assets/report.html` 生成。首次验收、复验和状态更新交付前均运行 `verify`。校验会对照归档数据和模板检查整份 HTML，报告被改写或数据过期时，用 `render` 重新生成。
+
+## 离线生成报告
+
+在有 Python 3.8 或更新版本的电脑上，可以手动填写验收数据并生成报告。进入 `design-acceptance` 目录，在 `local-reports/example/` 放入 `design.png`、`frontend.png` 和以下 `audit.json`。把示例需求、版本、日期和范围改成实际信息。问题明细按 [验收记录格式](design-acceptance/references.md) 填写。
+
+```json
+{
+  "requirement": "个人设置",
+  "version": "v1.0",
+  "title": "个人设置",
+  "date": "2026-12-14",
+  "scope": "桌面端 · 默认状态",
+  "note": "",
+  "sources": {
+    "design": {"image": "design.png"},
+    "frontend": {"image": "frontend.png"}
+  },
+  "issues": []
+}
+```
+
+```sh
+python3 scripts/report.py render local-reports/example/audit.json
+python3 scripts/report.py verify local-reports/example/audit.json
+python3 scripts/report.py query local-reports --requirement 个人设置 --version v1.0
+```
+
+在浏览器打开同目录下的 `report.html`。报告内嵌截图，可以把这一份 HTML 文件单独发给同事。

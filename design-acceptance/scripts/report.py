@@ -234,6 +234,14 @@ def render(path):
     return target
 
 
+def verify(path):
+    target = path.with_name("report.html")
+    expected = render_html(path, load(path))
+    if target.read_text(encoding="utf-8") != expected:
+        raise ValueError(f"{target} 与当前模板或验收数据不一致，请使用 render 重新生成")
+    return target
+
+
 def import_review(path, update_path):
     audit = load(path)
     update = json.loads(update_path.read_text(encoding="utf-8"))
@@ -335,7 +343,7 @@ def query(root, requirement="", version="", status=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("render", "summary", "query", "import-review"):
+    for name in ("render", "verify", "summary", "query", "import-review"):
         command = commands.add_parser(name)
         command.add_argument("path", type=Path)
         if name == "query":
@@ -348,6 +356,9 @@ def main():
     try:
         if args.command == "render":
             print(render(args.path))
+            return
+        if args.command == "verify":
+            print(f"报告校验通过：{verify(args.path)}")
             return
         if args.command == "summary":
             result = summarize(args.path)

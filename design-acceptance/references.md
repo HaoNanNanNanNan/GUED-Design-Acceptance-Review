@@ -16,3 +16,9 @@
 - `deleted: true` 表示条目已从报告问题清单移除，证据和编号仍留在归档里。已删除条目不计入当前解决进度。
 - `review_history` 记录每次导入的 `at`（UTC 时间）以及 `before`、`after` 的状态和删除标记。初验值和复验实测仍保存在原字段。
 - 浏览器导出的 `.review.json` 包含验收目录标识 `archive`、生成时的记录校验值 `revision`，和带有 `id`、`status`、`deleted` 的 `changes`。通过 `import-review` 导入；文件重复导入不会重复记一笔。
+
+## 在线访问
+
+- 测试页需要集团登录时，复用当前已登录的会话。需要重新登录时，把浏览器交给用户，等用户在集团登录页完成密码和必要的验证，再采集指定测试页的状态。内网访问受限时请用户提供对应页面和状态的前端截图。
+- Figma MCP 可读取时，个人访问令牌留空。使用令牌时，从当前本机进程的 `FIGMA_ACCESS_TOKEN` 读取，使用有目标文件访问权限且包含 `file_content:read` 的令牌。仅向 `https://api.figma.com` 的请求添加 `X-Figma-Token`，限制请求范围在本次定稿 Frame。用 `GET /v1/files/{file_key}/nodes?ids={node_id}` 读取属性，用 `GET /v1/images/{file_key}?ids={node_id}&format=png` 获取渲染地址。下载渲染图时使用独立的无凭据请求。令牌不可用时请用户提供定稿导出图及可用属性。[Figma 认证](https://developers.figma.com/docs/rest-api/authentication/) · [Figma 文件接口](https://developers.figma.com/docs/rest-api/file-endpoints/)
+- 模板中的密码字段用于说明登录方式，令牌字段用于说明本机配置。报告、归档、命令行参数和日志只使用必要的来源信息，排除账号、密码、令牌、会话 Cookie 和带凭据的下载链接。
