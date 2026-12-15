@@ -1,8 +1,8 @@
 # GUED Design Acceptance Review
 
-版本 v0.1.3。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
+版本 v0.1.4。支持使用本地设计稿导出图和前端截图验收。安装、HTML 报告生成、浏览器查看和历史查询均可离线完成。使用 Codex 自动比对时，模型仍需要可用的服务连接。
 
-各版本的功能变更和更新事项见 [发布日志](CHANGELOG.md)。
+各版本的变更见 [发布日志](CHANGELOG.md)。
 
 ## 安装
 
@@ -37,13 +37,17 @@ Figma 个人访问令牌（已连接 MCP 可不填）：留空或注明已配置
 
 > 用 $design-acceptance 验收「个人设置」v1.0。我已提供设计稿导出图和前端截图，请对照后生成 HTML 报告。
 
+## 验收深度
+
+初验和复验默认逐场景细致验收。场景多时可以分批，每组按同一标准检查。只有用户明确要求时才使用简验。生成报告前检查各对照组记录是否齐全。[逐组检查记录格式](design-acceptance/references.md#逐组检查记录)
+
 ## 统一报告模板
 
 报告通过随包的 `scripts/report.py` 和 `assets/report.html` 生成。首次验收、复验和状态更新交付前均运行 `verify`。校验会对照归档数据和模板检查整份 HTML，报告被改写或数据过期时，用 `render` 重新生成。
 
 ## 离线生成报告
 
-在有 Python 3.8 或更新版本的电脑上，可以手动填写验收数据并生成报告。进入 `design-acceptance` 目录，在 `local-reports/example/` 放入 `design.png`、`frontend.png` 和以下 `audit.json`。把示例需求、版本、日期和范围改成实际信息。问题明细按 [验收记录格式](design-acceptance/references.md) 填写。
+在有 Python 3.8 或更新版本的电脑上，可以手动填写验收数据并生成报告。进入 `design-acceptance` 目录，在 `local-reports/example/` 放入 `design.png`、`frontend.png` 和以下 `audit.json`。把示例需求、版本、日期和范围改成实际信息。把示例里的逐组检查记录替换成实际结果。问题明细按 [验收记录格式](design-acceptance/references.md) 填写。
 
 ```json
 {
@@ -54,16 +58,32 @@ Figma 个人访问令牌（已连接 MCP 可不填）：留空或注明已配置
   "scope": "桌面端 · 默认状态",
   "note": "",
   "sources": {
-    "design": {"image": "design.png"},
-    "frontend": {"image": "frontend.png"}
+    "design": {
+      "image": "design.png"
+    },
+    "frontend": {
+      "image": "frontend.png"
+    }
   },
-  "issues": []
+  "issues": [],
+  "review": {
+    "depth": "detailed",
+    "checks": {
+      "page": {
+        "layout": "表单两侧内边距均为 24 px，标签和输入框左对齐。",
+        "typography": "分组标题为 16 px，字段标签为 14 px。",
+        "appearance": "输入框描边和圆角与设计稿一致。",
+        "content": "已核对字段顺序、标签及保存按钮。",
+        "interaction": "两图均为默认状态，保存后的反馈需另外提交截图。"
+      }
+    }
+  }
 }
 ```
 
 ```sh
-python3 scripts/report.py render local-reports/example/audit.json
-python3 scripts/report.py verify local-reports/example/audit.json
+python3 scripts/report.py render local-reports/example/audit.json --require-review
+python3 scripts/report.py verify local-reports/example/audit.json --require-review
 python3 scripts/report.py query local-reports --requirement 个人设置 --version v1.0
 ```
 

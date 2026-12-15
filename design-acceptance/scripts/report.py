@@ -17,6 +17,16 @@ STATUSES = {"open": "未修复", "pending": "待修复", "fixed": "已修复"}
 OUTCOMES = {**STATUSES, "accepted": "通过（接受差异）"}
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".webp": "image/webp", ".svg": "image/svg+xml"}
+REVIEW_FIELDS = {
+    "detailed": {
+        "layout": "布局与尺寸",
+        "typography": "字体与排版",
+        "appearance": "颜色与样式",
+        "content": "内容与组件",
+        "interaction": "操作与状态",
+    },
+    "quick": {"overview": "简验记录"},
+}
 
 
 def load(path):
@@ -177,9 +187,45 @@ def paired_screens(path, audit):
     return paired
 
 
-def render_html(path, audit):
+def validate_review(audit, paired, required):
+    if not required and "review" not in audit:
+        return
+
+    review = audit.get("review")
+    if not isinstance(review, dict):
+        raise ValueError("请为本轮验收填写 review 和逐组检查记录")
+    depth = review.get("depth")
+    if not isinstance(depth, str) or depth not in REVIEW_FIELDS:
+        raise ValueError("review.depth 须填写 detailed 或 quick")
+    checks = review.get("checks")
+    if not isinstance(checks, dict):
+        raise ValueError("review.checks 须按对照组编号填写")
+    if checks.keys() - paired.keys():
+        raise ValueError("检查记录包含本报告中不存在的对照组")
+
+    incomplete = []
+    for group_id, group in paired.items():
+        notes = checks.get(group_id)
+        if not isinstance(notes, dict):
+            incomplete.append(f"「{group['label']}」缺少检查记录")
+            continue
+
+        missing = []
+        for field, label in REVIEW_FIELDS[depth].items():
+            note = notes.get(field)
+            if not isinstance(note, str) or not note.strip():
+                missing.append(label)
+        if missing:
+            incomplete.append(f"「{group['label']}」缺少 {'、'.join(missing)}")
+
+    if incomplete:
+        raise ValueError("请完成本轮所有对照组的检查记录。" + "；".join(incomplete))
+
+
+def render_html(path, audit, require_review=False):
     unmatched = validate_scope(audit)
     paired = paired_screens(path, audit)
+    validate_review(audit, paired, require_review)
     issues = audit["issues"]
     acceptance = audit.get("acceptance")
     accepted = set(acceptance["issue_ids"]) if acceptance else set()
@@ -228,15 +274,15 @@ def render_html(path, audit):
     )
 
 
-def render(path):
+def render(path, require_review=False):
     target = path.with_name("report.html")
-    write_atomic(target, render_html(path, load(path)))
+    write_atomic(target, render_html(path, load(path), require_review))
     return target
 
 
-def verify(path):
+def verify(path, require_review=False):
     target = path.with_name("report.html")
-    expected = render_html(path, load(path))
+    expected = render_html(path, load(path), require_review)
     if target.read_text(encoding="utf-8") != expected:
         raise ValueError(f"{target} 与当前模板或验收数据不一致，请使用 render 重新生成")
     return target
@@ -346,6 +392,8 @@ def main():
     for name in ("render", "verify", "summary", "query", "import-review"):
         command = commands.add_parser(name)
         command.add_argument("path", type=Path)
+        if name in ("render", "verify"):
+            command.add_argument("--require-review", action="store_true", help="要求逐组检查记录完整")
         if name == "query":
             command.add_argument("--requirement", default="")
             command.add_argument("--version", default="")
@@ -355,10 +403,10 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "render":
-            print(render(args.path))
+            print(render(args.path, args.require_review))
             return
         if args.command == "verify":
-            print(f"报告校验通过：{verify(args.path)}")
+            print(f"报告校验通过：{verify(args.path, args.require_review)}")
             return
         if args.command == "summary":
             result = summarize(args.path)
